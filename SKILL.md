@@ -13,6 +13,10 @@ description: >
   일상어 질문은 references/keyword-map.md 참고해 법률 키워드로 변환 후 검색.
   단, 교통사고 과실비율(보험약관 기준), 세금 실제 계산, 행정해석, 유권해석은
   직접 답하기 어려우며 관련 조문 안내 후 한계를 명시한다.
+license: MIT
+metadata:
+  author: rhino-ty
+  version: "1.0.0"
 ---
 
 # Korean Law Skill
