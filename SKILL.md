@@ -1,22 +1,16 @@
 ---
 name: korean-law
 description: >
-  대한민국 법령 정보를 실시간으로 조회하고 설명하는 스킬. api.beopmang.org (법망 API v4)를 사용해
-  법령 검색, 조문 조회, 판례 검색, 개정 이력 확인을 수행한다.
-  다음 상황에서 반드시 이 스킬을 사용한다.
-  (1) 특정 법령 이름이 언급될 때 (민법, 주택임대차보호법, 근로기준법, 형법, 정보통신망법 등),
-  (2) 법적으로, 법률상, ~법에서는 같은 법적 근거를 묻는 질문,
-  (3) 계약, 권리, 의무, 위반, 처벌 등 법적 판단이 필요한 상황,
-  (4) 조문, 조항, 판례를 인용해야 할 때,
-  (5) 법이 어떻게 돼, 합법이야, 보낼 수 있어, 해도 돼 같은 허용 여부 질문,
-  (6) 조례, 자치법규 질문 (API 지원 여부 먼저 확인 후 웹검색 병행).
-  일상어 질문은 references/keyword-map.md 참고해 법률 키워드로 변환 후 검색.
-  단, 교통사고 과실비율(보험약관 기준), 세금 실제 계산, 행정해석, 유권해석은
-  직접 답하기 어려우며 관련 조문 안내 후 한계를 명시한다.
+  Real-time Korean law lookup skill using Beopmang API v4 (api.beopmang.org).
+  Searches statutes, articles, court cases, and revision history.
+  Converts everyday Korean to legal keywords via keyword-map, verifies legal claims,
+  and falls back to web search for the latest or unsupported data.
+  No API key required. Triggers on Korean law names (민법, 근로기준법, 형법, etc.),
+  legal questions (합법이야, 해도 돼, 처벌, 권리), and statute citations.
 license: MIT
 metadata:
   author: rhino-ty
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Korean Law Skill

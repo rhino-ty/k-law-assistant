@@ -1,28 +1,34 @@
 # Korean Law
 
-> Claude Code skill for real-time Korean law lookup using the Beopmang API (법망 API v4).
+> AI coding agent skill for real-time Korean law lookup using the Beopmang API (법망 API v4).
 
-## What it does
+## 이 스킬이 하는 일
 
-Searches and explains Korean laws, statutes, court cases, and revision history in real time. When you ask a legal question in Korean, this skill:
+한국 법령을 실시간으로 검색하고 설명합니다. 법률 질문을 하면:
 
-1. Converts everyday language to legal terminology (via keyword map)
-2. Calls the [Beopmang API](https://api.beopmang.org) to fetch actual statute text
-3. Returns the relevant articles with practical explanation
-4. Cites case law when available
-5. Clearly states limitations (not legal advice)
+1. 일상어를 법률 키워드로 변환 (keyword-map 활용)
+2. [법망 API](https://api.beopmang.org)로 실제 조문 원문 조회
+3. 관련 조문 + 실무적 해석 제공
+4. 판례가 있으면 사건번호 + 요지 제시
+5. 법망 API에서 못 찾으면 웹검색으로 최신 정보 검증
+6. 한계 영역은 명확히 고지 (법적 자문 아님)
 
-## Coverage
+## 지원 범위
 
-| Type | Count | Supported |
-|------|-------|-----------|
-| Constitution | 1 | Yes |
-| Acts (법률) | 1,709 | Yes |
-| Presidential Decrees (대통령령) | 1,975 | Yes |
-| Ministerial Ordinances (총리령/부령) | 1,509 | Yes |
-| Administrative Rules (행정규칙) | 23,829 | Yes |
-| Treaties (조약) | 3,596 | Yes |
-| Local Ordinances (자치법규) | 18,842 | Partial (web search fallback) |
+| 유형 | 수 | 지원 |
+|------|-----|------|
+| 헌법 | 1 | Yes |
+| 법률 | 1,709 | Yes |
+| 대통령령 | 1,975 | Yes |
+| 총리령·부령 | 1,509 | Yes |
+| 행정규칙 | 23,829 | Yes |
+| 조약 | 3,596 | Yes |
+| 자치법규(조례) | 18,842 | API 시도 → 웹검색 fallback |
+
+## Prerequisites
+
+- **API key 불필요** — 법망 API는 무료 공개
+- 인터넷 연결만 있으면 바로 사용 가능
 
 ## Install
 
@@ -30,7 +36,7 @@ Searches and explains Korean laws, statutes, court cases, and revision history i
 npx skills add rhino-ty/korean-law
 ```
 
-## Example questions
+## 사용 예시
 
 ```
 "전세 보증금 못 받으면 어떻게 해?"
@@ -46,42 +52,42 @@ npx skills add rhino-ty/korean-law
 → 민법 제840조 + 관련 판례 검색
 ```
 
-## API Endpoints
+## API 엔드포인트
 
-| Endpoint | Action | Use case |
-|----------|--------|----------|
-| `law` | `search` | Search laws by keyword |
-| `law` | `get` | Get specific articles |
-| `law` | `history` | Revision history |
-| `case` | `search` | Search court cases |
-| `case` | `get` | Case details |
-| `tools` | `overview` | Law structure & cross-references |
-| `tools` | `compare` | Compare articles across laws |
-| `tools` | `verify` | Verify legal claims against actual text |
+| Endpoint | Action | 용도 |
+|----------|--------|------|
+| `law` | `search` | 법령 키워드 검색 |
+| `law` | `get` | 특정 조문 조회 |
+| `law` | `history` | 개정 이력 |
+| `case` | `search` | 판례 검색 |
+| `case` | `get` | 판례 상세 |
+| `tools` | `overview` | 법령 구조 + 상호 인용 관계 |
+| `tools` | `compare` | 조문 비교 |
+| `tools` | `verify` | 법적 주장 검증 (조문 일치 여부) |
 
-## File structure
+## 파일 구조
 
 ```
-SKILL.md                        # Main skill instructions + API reference
+SKILL.md                        # 메인 스킬 지침 + API 레퍼런스
 references/
-  keyword-map.md                # Everyday Korean → legal keyword mapping
+  keyword-map.md                # 일상어 → 법률 키워드 변환 맵
 ```
 
-## Limitations
+## 한계 영역
 
-| Area | Why | Alternative |
-|------|-----|-------------|
-| Traffic accident fault ratios | Insurance industry standards | Korea Insurance Development Institute |
-| Tax calculations | Too many individual variables | Consult a tax accountant |
-| Administrative interpretations | Requires official channels | Ministry of Government Legislation portal |
+| 영역 | 이유 | 대안 |
+|------|------|------|
+| 교통사고 과실비율 | 보험약관 기준 | 손해보험협회 과실비율 인정기준 |
+| 세금 실제 계산 | 개별 사안 변수 | 세무사 상담 권장 |
+| 행정해석·유권해석 | 법제처 질의회신 채널 | 법제처 법령해석 포털 |
 
-> All responses include: "This is not legal advice. Consult a lawyer for your specific situation."
+> 모든 응답에 포함: "이는 법적 자문이 아니며, 구체적 사안은 변호사 상담 권장"
 
 ## Language
 
-- Optimized for **Korean** questions
-- Skill instructions: Korean
-- API responses: Korean
+- **한국어 질문에 최적화**
+- 스킬 본문: 한국어
+- API 응답: 한국어
 
 ## License
 
