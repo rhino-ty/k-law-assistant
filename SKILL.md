@@ -1,5 +1,5 @@
 ---
-name: korean-law
+name: k-law-assistant
 description: >
   Real-time Korean law lookup skill using Beopmang API v4 (api.beopmang.org).
   Searches statutes, articles, court cases, and revision history.

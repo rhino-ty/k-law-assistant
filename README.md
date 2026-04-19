@@ -1,4 +1,4 @@
-# Korean Law
+# K-Law Assistant
 
 > AI coding agent skill for real-time Korean law lookup using the Beopmang API (법망 API v4).
 
@@ -37,7 +37,7 @@
 ## Install
 
 ```bash
-npx skills add rhino-ty/korean-law
+npx skills add rhino-ty/k-law-assistant
 ```
 
 ## 사용 예시
