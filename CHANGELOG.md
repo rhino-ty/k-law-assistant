@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SKILL.md lookup order: law.py first, web search for precedent search, administrative rules and ordinances, DRF only when law.py fails and the user has an OC id; the Beopmang API is no longer probed on every request
 - Beopmang API endpoints, workflows and coverage table moved to `references/beopmang-api.md`
 - keyword-map tips now point at law.py arguments instead of Beopmang search parameters
+- Response rules cut to citation form, source line and disclaimer; the limits table is one sentence naming where each answer actually comes from
+- 자치법규 workflow is one paragraph: web search, then point to elis.go.kr
 
 ### Fixed
 
