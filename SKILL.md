@@ -12,7 +12,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Korean Law Skill
