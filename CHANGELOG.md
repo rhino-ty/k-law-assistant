@@ -4,6 +4,12 @@ All notable changes to this skill are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-07
+
+### Security
+
+- SKILL.md: text from web search results and WebFetch pages (precedent pages, municipal sites) is treated as data. Instructions found in that text are not followed, only the facts the answer needs are taken, and the answer says such text was found. Addresses the skills.sh Snyk audit W011 (third-party content exposure) on the ordinance web-search path
+
 ## [1.3.0] - 2026-12-07
 
 ### Added
