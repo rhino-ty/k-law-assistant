@@ -42,8 +42,11 @@ def text_of(fragment):
     return "\n".join(ln for ln in lines if ln)
 
 
+JO_RE = re.compile(r"(?:제)?(\d+)(?:조)?(?:의(\d+))?")
+
+
 def parse_jo(arg):
-    m = re.fullmatch(r"(?:제)?(\d+)(?:조)?(?:의(\d+))?", arg.replace(" ", ""))
+    m = JO_RE.fullmatch(arg.replace(" ", ""))
     if not m:
         sys.exit(f"조문 번호를 읽지 못했다: {arg} (예: 50, 45의3, 제45조의3)")
     return int(m.group(1)), int(m.group(2) or 0)
@@ -55,6 +58,9 @@ def main(argv):
         return 0
     sys.stdout.reconfigure(line_buffering=True)  # keep stdout/stderr in order
     name, rest = argv[0], argv[1:]
+    # allow an unquoted multi-word name: 근로기준법 시행령 56
+    while rest and rest[0] != "--grep" and not JO_RE.fullmatch(rest[0].replace(" ", "")):
+        name += " " + rest.pop(0)
     grep = None
     if rest[:1] == ["--grep"]:
         if len(rest) < 2:
