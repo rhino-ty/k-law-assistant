@@ -4,6 +4,24 @@ All notable changes to this skill are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- `scripts/law.py`: fetches current statute text (법률·시행령·시행규칙) from law.go.kr's own viewer pages with no API key. Prints whole articles, an article heading index, or the articles that contain a keyword (`--grep`), headed by the official name, effective date, promulgation date and lookup date
+- Warning line when law.go.kr serves a promulgated version that is not in force yet (e.g. 도로교통법 effective 2027-06-03)
+- Precedent text by case number through `https://www.law.go.kr/판례/(사건번호)`, which is server-rendered and readable with WebFetch
+
+### Changed
+
+- SKILL.md lookup order: law.py first, web search for precedent search, administrative rules and ordinances, DRF only when law.py fails and the user has an OC id; the Beopmang API is no longer probed on every request
+- Beopmang API endpoints, workflows and coverage table moved to `references/beopmang-api.md`
+- keyword-map tips now point at law.py arguments instead of Beopmang search parameters
+
+### Fixed
+
+- "law.go.kr web pages are JS-rendered, use DRF only" was too broad: only the `/법령/` shell loads its text by script; `LSW/lsInfoR.do` and precedent pages are server-rendered
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
@@ -38,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release: Korean law lookup through Beopmang API v4 with a keyword map from everyday Korean to legal terms
 
-[1.2.0]: https://github.com/rhino-ty/k-law-assistant/compare/c1b5cff...HEAD
+[1.3.0]: https://github.com/rhino-ty/k-law-assistant/compare/c1cad76...HEAD
+[1.2.0]: https://github.com/rhino-ty/k-law-assistant/compare/c1b5cff...c1cad76
 [1.1.0]: https://github.com/rhino-ty/k-law-assistant/compare/8c13be1...c1b5cff
 [1.0.0]: https://github.com/rhino-ty/k-law-assistant/commit/8c13be1
