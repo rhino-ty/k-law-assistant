@@ -107,8 +107,9 @@ Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-
 ## 파일 구조
 
 ```
-SKILL.md                        # 메인 스킬 지침 + API 레퍼런스
+SKILL.md                        # 메인 스킬 지침
 references/
+  beopmang-api.md               # 법망 API v4 레퍼런스 (API 재개 시에만 사용)
   keyword-map.md                # 일상어 → 법률 키워드 변환 맵
 ```
 

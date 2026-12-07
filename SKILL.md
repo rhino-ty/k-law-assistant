@@ -36,7 +36,7 @@ metadata:
 }
 ```
 
-공지 사유는 서버의 물리적 장애이고, 재개는 2027년 초로 예상한다. 중단 기간에는 아래 「엔드포인트 & 액션」 이하 법망 API 워크플로우가 전부 실패한다.
+공지 사유는 서버의 물리적 장애이고, 재개는 2027년 초로 예상한다. 중단 기간에는 references/beopmang-api.md 의 워크플로우가 전부 실패한다.
 
 ### 조회 순서
 
@@ -73,27 +73,9 @@ curl -sSL "https://www.law.go.kr/DRF/lawService.do?OC=<your OC id>&target=law&MS
 - 판례·개정 이력·인용 검증(`verify`)은 이 폴백에서 다루지 않는다. 웹검색으로 대신하고 한계를 밝힌다.
 - 출처 표기: `국가법령정보센터 DRF (조회일 YYYY-MM-DD) 기준`.
 
-## Base URL
-```
-https://api.beopmang.org/api/v4/{endpoint}?action={action}&{params}
-```
+## 법망 API (중단 중)
 
-## 지원 법령 범위
-
-> 건수는 2026-04-19 기준 법망 API 수치다 (as of 2026-04-19). 이후 갱신하지 않았다.
-
-| 유형 | 수 | API 지원 |
-|------|-----|---------|
-| 헌법 | 1 | ✅ |
-| 법률 | 1,709 | ✅ |
-| 대통령령 | 1,975 | ✅ |
-| 총리령·부령 | 1,509 | ✅ |
-| 국회 등 헌법기관 규칙 | 379 | ✅ |
-| 행정규칙 | 23,829 | ✅ |
-| 조약 | 3,596 | ✅ |
-| **자치법규(조례)** | 18,842 | ⚠️ 아래 참고 |
-
----
+엔드포인트·파라미터·워크플로우는 [references/beopmang-api.md](references/beopmang-api.md). 「조회 순서」 1 에서 200 이 올 때만 읽는다.
 
 ## ⚠️ 자치법규(조례) 처리 워크플로우
 
@@ -122,113 +104,6 @@ API 미지원 확인 시 web_search 도구로 직접 조회:
 - 둘 다 못 찾은 경우: `자치법규 정보시스템(elis.go.kr)에서 직접 검색하세요.` 안내
 
 ---
-
-## 엔드포인트 & 액션
-
-### 1. 법령 검색 — `law?action=search`
-| 파라미터 | 설명 |
-|---------|------|
-| `q` | 법령명 또는 법률 키워드 |
-| `mode` | `keyword` (기본값, 항상 사용) |
-
-> ⚠️ `mode=semantic`은 정확도 낮음. 자연어는 반드시 references/keyword-map.md 참고해 법률 키워드로 변환 후 검색.
-
-### 2. 조문 조회 — `law?action=get`
-| 파라미터 | 설명 |
-|---------|------|
-| `law_id` | 법령 ID (**grep 사용 시 필수**) |
-| `name` | 법령명 (article 조회 시만 대체 가능) |
-| `article` | 조문번호: `3`, `3-2`, `제3조` 모두 허용 |
-| `grep` | 조문 텍스트 키워드 검색 — **반드시 `law_id`와 함께 사용** |
-| `depth` | `0`=본법만(기본), `1`=시행령 포함, `2`=시행규칙까지 |
-
-> ⚠️ **`grep` + `name` 조합 작동 안 함.** grep 전에 search로 `law_id` 먼저 확보.
-
-> ⚠️ **`from`/`to` 단독 사용 시 overview 반환.** 조문 범위 필요하면 grep 또는 개별 article 호출로 대체.
-
-> ⚠️ **`depth=1` 응답 구조**: 시행령 조문은 `data.enforcement[].articles`에 별도 담김.
-```python
-본법_조문   = data["articles"]
-시행령_조문 = [a for enf in data.get("enforcement", []) for a in enf["articles"]]
-```
-
-### 3. 법령 개요 — `tools?action=overview`
-법령 전체 구조, 상위 조문, 관련 판례, 계류 의안, 법령 간 인용 관계(xref) 반환.
-
-| 파라미터 | `law_id` 또는 `name` |
-|---------|------|
-
-### 4. 판례 검색 — `case?action=search`
-| 파라미터 | 설명 |
-|---------|------|
-| `q` | 법률 키워드 |
-| `mode` | `keyword` 권장 (`hybrid` 사용 시 `total` 키 없을 수 있음) |
-| `law_id` | 특정 법령 관련 판례만 |
-| `article` | 특정 조문 관련 판례만 |
-
-> ⚠️ 응답에 `total` 키 없을 수 있음 → `data.get("results", [])` 로 접근.
-
-### 5. 판례 상세 — `case?action=get`
-| 파라미터 | `id` (prec_id) |
-|---------|------|
-
-**응답**: `case_no`, `decision_date`, `summary`, `reasoning`, `ref_articles`, `ref_cases`
-
-### 6. 조문 비교 — `tools?action=compare`
-| 파라미터 | 설명 |
-|---------|------|
-| `law_ids` | 비교할 법령 ID (콤마 구분) |
-| `articles` | 비교할 조문 (콤마 구분) |
-
-> ⚠️ `regions` 파라미터(자치법규 비교)는 현재 결과 0건. 조례는 위의 조례 워크플로우 사용.
-
-### 7. 개정 이력 — `law?action=history`
-| 파라미터 | `q` (법령명 또는 law_id) |
-|---------|------|
-
-**응답**: `{law_id, law_name, total, revisions: [{type, new_date, old_date, changed}]}`
-
-### 8. 인용 검증 — `tools?action=verify`
-사용자가 말한 법적 주장이 실제 조문과 일치하는지 검증.
-
-| 파라미터 | `q` (검증할 텍스트) |
-|---------|------|
-
-**활용**: "전입신고하면 당일부터 대항력" → `exists: false` → 실제 조문으로 교정
-
----
-
-## 일반 워크플로우
-
-### 기본: 법령명이 명확한 경우
-```
-1. law?action=search&q={키워드}         → law_id 확보
-2. tools?action=overview&law_id={id}    → 구조 파악
-3. law?action=get&law_id={id}&article={N}
-```
-
-### 키워드 질문: "광고 문자 보내도 돼?"
-```
-1. keyword-map.md → "광고성 정보", "정보통신망"
-2. law?action=search&q=정보통신망
-3. law?action=get&law_id={id}&grep=광고성+정보
-4. 조문 원문 + 실무 해석
-```
-
-### 시행령까지 확인
-```
-law?action=get&law_id={id}&article={N}&depth=1
-→ data.articles (본법) + data.enforcement[].articles (시행령) 분리 파싱
-```
-
-### 법적 주장 교정
-```
-tools?action=verify&q={주장}
-→ exists=false → 실제 조문 조회 후 교정
-```
-
----
-
 ## 이 스킬이 직접 답하기 어려운 영역
 
 | 영역 | 이유 | 대안 |
@@ -254,7 +129,4 @@ tools?action=verify&q={주장}
 ## 오류 처리
 
 - 법망 API 가 503 `service_paused` → 재시도하지 말고 「조회 순서」의 DRF → 웹검색으로
-- grep은 `law_id` 필수 — name으로 대체 불가
-- 검색 결과 없으면 keyword-map.md 참고해 더 짧은 키워드로 재검색
-- `case?action=search` → `data.get("results", [])` 로 안전하게 접근
-- `depth=1` → `data.enforcement[].articles` 별도 파싱
+- 법망 API 자체 오류 처리는 references/beopmang-api.md
