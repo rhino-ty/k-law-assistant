@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `.claude-plugin/plugin.json`, so the skill installs as a Claude Code plugin from the `rhino-ty/skills` marketplace.
+
 - Service status notice in README and SKILL.md: Beopmang API v4 answers every request with HTTP 503 `service_paused` (`retryable: false`, `estimated_recovery: "2027-Q1"`), checked live on 2026-12-07
 - Fallback lookup through the official 국가법령정보센터 DRF OpenAPI (`lawSearch.do` for the MST, `lawService.do` with `JO` for one article), with OC id application and IP registration steps
 - Lookup order in SKILL.md: Beopmang API only if it answers, then DRF when an OC id is configured, then web search

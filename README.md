@@ -68,6 +68,13 @@ npx skills add rhino-ty/k-law-assistant -g   # all projects (~/.claude/skills)
 npx skills add rhino-ty/k-law-assistant      # this project only (.claude/skills)
 ```
 
+Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-ty/skills) marketplace:
+
+```
+/plugin marketplace add rhino-ty/skills
+/plugin install k-law-assistant@rhino-ty
+```
+
 ## 사용 예시
 
 ```

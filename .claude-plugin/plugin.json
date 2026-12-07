@@ -1,0 +1,20 @@
+{
+  "name": "k-law-assistant",
+  "version": "1.2.0",
+  "description": "Korean law lookup: statutes, articles, cases and revisions, with everyday-language keyword mapping and an official DRF fallback.",
+  "author": {
+    "name": "Taeyeon Yoon",
+    "url": "https://github.com/rhino-ty"
+  },
+  "homepage": "https://github.com/rhino-ty/k-law-assistant",
+  "repository": "https://github.com/rhino-ty/k-law-assistant",
+  "license": "MIT",
+  "keywords": [
+    "korean-law",
+    "legal",
+    "statute"
+  ],
+  "skills": [
+    "./"
+  ]
+}
