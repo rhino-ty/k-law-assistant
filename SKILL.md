@@ -1,11 +1,13 @@
 ---
 name: k-law-assistant
 description: >
-  Real-time Korean law lookup skill using Beopmang API v4 (api.beopmang.org).
+  Korean law lookup skill. Primary backend is Beopmang API v4 (api.beopmang.org),
+  which is paused (HTTP 503 service_paused since at least 2026-08, recovery expected 2027-Q1);
+  while it is down, falls back to the official law.go.kr DRF OpenAPI (needs a free OC id
+  with a registered IP) and then to web search.
   Searches statutes, articles, court cases, and revision history.
-  Converts everyday Korean to legal keywords via keyword-map, verifies legal claims,
-  and falls back to web search for the latest or unsupported data.
-  No API key required. Triggers on Korean law names (민법, 근로기준법, 형법, etc.),
+  Converts everyday Korean to legal keywords via keyword-map and verifies legal claims.
+  Triggers on Korean law names (민법, 근로기준법, 형법, etc.),
   legal questions (합법이야, 해도 돼, 처벌, 권리), and statute citations.
 license: MIT
 metadata:
@@ -16,6 +18,60 @@ metadata:
 # Korean Law Skill
 
 **법망 API v4**를 활용해 대한민국 현행 법령을 실시간 조회하는 스킬.
+
+## ⚠️ 서비스 상태 (2026-12-07 확인)
+
+**법망 API v4 는 운영 중단 상태다.** 모든 요청이 HTTP 503 을 돌려준다 (2026-08-06 처음 확인, 2026-12-07 재확인).
+
+```json
+{
+  "ok": false,
+  "error": "service_paused",
+  "service_status": "paused",
+  "service_notice": {
+    "title": "서비스 운영 일시 중단 안내",
+    "retryable": false,
+    "estimated_recovery": "2027-Q1"
+  }
+}
+```
+
+공지 사유는 서버의 물리적 장애이고, 재개는 2027년 초로 예상한다. 중단 기간에는 아래 「엔드포인트 & 액션」 이하 법망 API 워크플로우가 전부 실패한다.
+
+### 조회 순서
+
+1. **법망 API** — 요청 하나로 응답하는지 먼저 본다. 200 이면 아래 정상 워크플로우로 진행.
+   503 `service_paused` 면 재시도하지 않는다 (`retryable: false`). 2로 간다.
+2. **국가법령정보센터 DRF OpenAPI** — 사용자가 OC 를 설정해 둔 경우만. 아래 「DRF 폴백」 참고.
+3. **웹검색** — OC 가 없거나 DRF 도 실패하면. 출처를 밝히고 국가법령정보센터(law.go.kr)에서 원문을 확인하라고 안내한다.
+
+### DRF 폴백 (국가법령정보센터 OpenAPI)
+
+**사전 준비 (사용자가 직접 해야 한다)**
+
+- open.law.go.kr 에서 OPEN API 활용 신청 → OC 발급 (무료. 신청한 이메일의 `@` 앞부분)
+- 호출하는 PC·서버의 IP 주소(또는 도메인) 등록
+- `OC=test` 는 2026-11 부터 막혔다. 호출하면 다음 응답이 온다:
+  `사용자 정보 검증에 실패하였습니다.` / `OPEN API 호출 시 사용자 검증을 위하여 정확한 서버장비의 IP주소 및 도메인주소를 등록해 주세요.`
+
+**조회**
+
+```bash
+# 1) find the law serial number (MST)
+curl -sSG "https://www.law.go.kr/DRF/lawSearch.do" \
+  --data-urlencode "OC=<your OC id>" --data-urlencode "target=law" \
+  --data-urlencode "type=XML" --data-urlencode "query=정보통신망법"
+# 2) fetch one article: JO = article 4 digits + branch 2 digits (제32조=003200, 제45조의3=004503)
+curl -sSL "https://www.law.go.kr/DRF/lawService.do?OC=<your OC id>&target=law&MST=<MST>&type=XML&JO=004503"
+```
+
+**주의**
+
+- 한글 `query` 를 손으로 percent-encode 하지 않는다. 글자가 깨진다 (`정보통신망` → `정보통시망` 으로 들어가 0건). 항상 `--data-urlencode` 로 넘긴다.
+- law.go.kr 웹 페이지(`https://www.law.go.kr/법령/...`, 검색 화면)는 JS 렌더링이라 WebFetch·curl 로는 본문이 오지 않는다. DRF 만 쓴다.
+- 응답 XML 은 `조문단위 > 조문내용`, `항 > 항내용`, `호 > 호내용` 으로 중첩된다. Python `xml.etree.ElementTree` 로 파싱한다.
+- 판례·개정 이력·인용 검증(`verify`)은 이 폴백에서 다루지 않는다. 웹검색으로 대신하고 한계를 밝힌다.
+- 출처 표기: `국가법령정보센터 DRF (조회일 YYYY-MM-DD) 기준`.
 
 ## Base URL
 ```
@@ -190,10 +246,11 @@ tools?action=verify&q={주장}
 5. 관련 판례 있으면 사건번호 + 요지 제시
 6. 커버 안 되는 영역은 한계 명시 + 대안 안내
 7. 마지막에: "이는 법적 자문이 아니며, 구체적 사안은 변호사 상담 권장"
-8. 데이터 출처: `meta.source_timestamp` 날짜 표기
+8. 데이터 출처: 법망 API 는 `meta.source_timestamp` 날짜, DRF·웹검색은 조회일과 출처 표기
 
 ## 오류 처리
 
+- 법망 API 가 503 `service_paused` → 재시도하지 말고 「조회 순서」의 DRF → 웹검색으로
 - grep은 `law_id` 필수 — name으로 대체 불가
 - 검색 결과 없으면 keyword-map.md 참고해 더 짧은 키워드로 재검색
 - `case?action=search` → `data.get("results", [])` 로 안전하게 접근

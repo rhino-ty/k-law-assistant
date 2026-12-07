@@ -2,6 +2,11 @@
 
 > AI coding agent skill for real-time Korean law lookup using the Beopmang API (법망 API v4).
 
+> [!WARNING]
+> **법망 API 운영 중단 (2026-12-07 확인)**
+> `api.beopmang.org` 가 모든 요청에 HTTP 503 `service_paused` 를 돌려준다 (`retryable: false`, `estimated_recovery: "2027-Q1"`). 공지 사유는 서버의 물리적 장애다.
+> 중단 기간에 이 스킬은 **국가법령정보센터 DRF OpenAPI → 웹검색** 순서로 대신 조회한다. DRF 를 쓰려면 OC 발급과 IP 등록이 필요하다 (아래 [Prerequisites](#prerequisites)). OC 가 없으면 웹검색만 쓴다.
+
 ## 이 스킬이 하는 일
 
 한국 법령을 실시간으로 검색하고 설명합니다. 법률 질문을 하면:
@@ -10,7 +15,7 @@
 2. [법망 API](https://api.beopmang.org)로 실제 조문 원문 조회
 3. 관련 조문 + 실무적 해석 제공
 4. 판례가 있으면 사건번호 + 요지 제시
-5. 법망 API에서 못 찾으면 웹검색으로 최신 정보 검증
+5. 법망 API에서 못 찾거나 API가 중단되면 국가법령정보센터 DRF OpenAPI(OC 설정 시) → 웹검색으로 조회
 6. 한계 영역은 명확히 고지 (법적 자문 아님)
 
 ## 지원 범위
@@ -31,8 +36,28 @@
 
 ## Prerequisites
 
-- **API key 불필요** — 법망 API는 무료 공개
-- 인터넷 연결만 있으면 바로 사용 가능
+- **법망 API**: API key 불필요 (무료 공개). 단, 2026-12 현재 운영 중단 상태다 (2027-Q1 재개 예상)
+- **DRF 폴백 (선택)**: 국가법령정보센터 OpenAPI 는 무료지만 **OC 발급과 IP 등록이 필요하다**
+  1. [open.law.go.kr](https://open.law.go.kr) 에서 OPEN API 활용 신청 → OC 발급 (신청한 이메일의 `@` 앞부분)
+  2. 호출할 PC·서버의 IP 주소(또는 도메인) 등록
+  3. 스킬에 OC 를 알려 준다 (예: 대화에서 「내 OC 는 ○○」)
+  - `OC=test` 는 2026-11 부터 「사용자 정보 검증에 실패하였습니다 … IP주소 및 도메인주소를 등록해 주세요」 로 막혔다
+- 둘 다 없으면 웹검색으로만 답한다 (출처와 원문 확인 안내 포함)
+
+DRF 직접 호출 예시:
+
+```bash
+# 1) find the law serial number (MST)
+curl -sSG "https://www.law.go.kr/DRF/lawSearch.do" \
+  --data-urlencode "OC=<your OC id>" --data-urlencode "target=law" \
+  --data-urlencode "type=XML" --data-urlencode "query=정보통신망법"
+# 2) fetch one article: JO = article 4 digits + branch 2 digits (제32조=003200, 제45조의3=004503)
+curl -sSL "https://www.law.go.kr/DRF/lawService.do?OC=<your OC id>&target=law&MST=<MST>&type=XML&JO=004503"
+```
+
+- 한글 `query` 는 손으로 percent-encode 하지 말고 항상 `--data-urlencode` 로 넘긴다 (손 인코딩 시 `정보통신망` → `정보통시망` 으로 깨져 0건)
+- law.go.kr 웹 페이지는 JS 렌더링이라 WebFetch·curl 로 본문이 오지 않는다. DRF 만 쓴다
+- 응답 XML 은 `조문단위 > 조문내용` / `항 > 항내용` / `호 > 호내용` 으로 중첩된다
 
 ## Install
 
