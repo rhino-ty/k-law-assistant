@@ -64,7 +64,8 @@ curl -sSL "https://www.law.go.kr/DRF/lawService.do?OC=<your OC id>&target=law&MS
 ## Install
 
 ```bash
-npx skills add rhino-ty/k-law-assistant
+npx skills add rhino-ty/k-law-assistant -g   # all projects (~/.claude/skills)
+npx skills add rhino-ty/k-law-assistant      # this project only (.claude/skills)
 ```
 
 ## 사용 예시
