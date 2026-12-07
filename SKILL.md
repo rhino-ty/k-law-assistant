@@ -79,6 +79,9 @@ https://api.beopmang.org/api/v4/{endpoint}?action={action}&{params}
 ```
 
 ## 지원 법령 범위
+
+> 건수는 2026-04-19 기준 법망 API 수치다 (as of 2026-04-19). 이후 갱신하지 않았다.
+
 | 유형 | 수 | API 지원 |
 |------|-----|---------|
 | 헌법 | 1 | ✅ |
